@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
+
+class DashboardController extends Controller
+{
+    /**
+     * Show the main frontend dashboard.
+     */
+    public function index(): View
+    {
+        return view('index');
+    }
+}
