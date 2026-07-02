@@ -54,7 +54,14 @@ class AuthController extends Controller
                 'email' => $user->email,
                 'role' => $user->role,
                 'photo' => $user->photo,
-            ]
+                'student' => $user->student ? [
+                    'student_number' => $user->student->student_number,
+                    'group' => $user->student->group ? [
+                        'id' => $user->student->group->id,
+                        'name' => $user->student->group->name,
+                    ] : null,
+                ] : null,
+            ],
         ]);
     }
 

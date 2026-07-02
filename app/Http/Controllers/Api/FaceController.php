@@ -44,7 +44,7 @@ class FaceController extends Controller
         $base64Images = $request->input('images');
 
         // 1. Generate encoding from AI Service
-        $encoding = $this->faceRecognitionService->generateEncoding($base64Images);
+        $encoding = $this->faceRecognitionService->generateEncoding($base64Images, (int) $userId);
 
         if (!$encoding) {
             return response()->json([

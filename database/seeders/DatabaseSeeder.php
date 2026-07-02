@@ -6,8 +6,6 @@ use App\Models\Group;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-
 class DatabaseSeeder extends Seeder
 {
     /**
@@ -19,7 +17,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'Tizim Admini',
             'email' => 'admin@gmail.com',
-            'password' => Hash::make('password'),
+            'password' => 'password',
             'role' => 'admin',
         ]);
 
@@ -27,7 +25,7 @@ class DatabaseSeeder extends Seeder
         User::create([
             'name' => 'Rustamov Davron (O\'qituvchi)',
             'email' => 'teacher@gmail.com',
-            'password' => Hash::make('password'),
+            'password' => 'password',
             'role' => 'teacher',
         ]);
 
@@ -46,7 +44,7 @@ class DatabaseSeeder extends Seeder
         $studentUser = User::create([
             'name' => 'Aliyev Sardor',
             'email' => 'student@gmail.com',
-            'password' => Hash::make('password'),
+            'password' => 'password',
             'role' => 'student',
         ]);
 

@@ -179,9 +179,9 @@
                         
                         <!-- TAB: DASHBOARD -->
                         <div x-show="activeTab === 'dashboard'" class="space-y-6">
-                            
-                            <!-- Stats summary counters -->
-                            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+
+                            <!-- Stats summary counters (admin/teacher only) -->
+                            <div x-show="user.role === 'admin' || user.role === 'teacher'" class="grid grid-cols-2 lg:grid-cols-5 gap-4">
                                 <div class="p-5 rounded-2xl glass border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
                                     <div class="p-3 bg-blue-500/10 text-blue-500 rounded-xl text-2xl">👥</div>
                                     <div>
@@ -221,9 +221,9 @@
 
                             <!-- Dashboard split grids: chart and list -->
                             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                                
-                                <!-- Chart panel -->
-                                <div class="lg:col-span-2 p-6 rounded-2xl glass border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+
+                                <!-- Chart panel (admin/teacher only) -->
+                                <div x-show="user.role === 'admin' || user.role === 'teacher'" class="lg:col-span-2 p-6 rounded-2xl glass border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                                     <h3 class="font-bold text-lg">Oylik Davomat Dinamikasi (Oxirgi 7 kun)</h3>
                                     <div class="h-64 flex items-end gap-3 px-2 pt-4 relative">
                                         <!-- Vertical Grid Lines -->
@@ -255,8 +255,8 @@
                                 </div>
 
                                 <!-- Recent attendance check-ins list -->
-                                <div class="p-6 rounded-2xl glass border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                                    <h3 class="font-bold text-lg">Bugungi Kirish/Chiqishlar</h3>
+                                <div class="p-6 rounded-2xl glass border border-slate-200 dark:border-slate-800 shadow-sm space-y-4" :class="user.role === 'student' ? 'lg:col-span-3' : ''">
+                                    <h3 class="font-bold text-lg" x-text="user.role === 'student' ? 'Mening davomat tarixim' : 'Bugungi Kirish/Chiqishlar'"></h3>
                                     <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto space-y-3">
                                         <template x-for="item in dailyAttendance.slice(0, 5)">
                                             <div class="flex items-center justify-between pt-3">
@@ -704,15 +704,29 @@
                 async bootstrapApp() {
                     this.booted = false;
                     try {
-                        await Promise.all([
-                            this.loadStats(),
-                            this.loadDailyAttendance(),
-                            this.loadUsers(),
-                            this.loadGroups()
-                        ]);
+                        const tasks = [];
+
+                        if (this.user.role === 'admin' || this.user.role === 'teacher') {
+                            tasks.push(this.loadStats(), this.loadDailyAttendance());
+                        }
+
+                        if (this.user.role === 'admin' || this.user.role === 'teacher') {
+                            tasks.push(this.loadUsers());
+                        }
+
+                        if (this.user.role === 'admin') {
+                            tasks.push(this.loadGroups());
+                        }
+
+                        if (this.user.role === 'student') {
+                            tasks.push(this.loadStudentAttendance());
+                        }
+
+                        if (tasks.length > 0) {
+                            await Promise.all(tasks);
+                        }
                     } catch (e) {
                         console.error("App bootstrap error:", e);
-                        // If unauthorized token, force logout
                         this.logout();
                     }
                     this.booted = true;
@@ -738,7 +752,7 @@
 
                     const response = await fetch(`/api${path}`, options);
                     
-                    if (response.status === 41) {
+                    if (response.status === 401) {
                         this.logout();
                         throw new Error("Muddati o'tgan token.");
                     }
@@ -795,9 +809,22 @@
                 },
 
                 async loadUsers() {
-                    const res = await this.apiRequest('/admin/users');
+                    const res = await this.apiRequest('/users');
                     if (res.success) {
                         this.listUsers = res.data;
+                    }
+                },
+
+                async loadStudentAttendance() {
+                    const res = await this.apiRequest('/student/attendance');
+                    if (res.success) {
+                        this.dailyAttendance = res.data.map(item => ({
+                            user_name: this.user.name,
+                            group_name: this.user.student?.group?.name || 'N/A',
+                            check_in: item.check_in,
+                            status: item.status,
+                            date: item.date,
+                        }));
                     }
                 },
 

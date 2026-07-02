@@ -29,6 +29,7 @@ Route::middleware(['jwt'])->group(function () {
     // Admin & Teacher routes
     Route::middleware(['role:admin,teacher'])->group(function () {
         Route::get('/dashboard/stats', [AttendanceController::class, 'dashboardStats']);
+        Route::get('/users', [UserController::class, 'index']);
         Route::post('/face/register', [FaceController::class, 'register']);
         Route::get('/attendance', [AttendanceController::class, 'index']);
         Route::get('/reports', [ReportController::class, 'index']);

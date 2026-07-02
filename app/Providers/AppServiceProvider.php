@@ -35,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Repositories\Interfaces\ActivityLogRepositoryInterface::class,
             \App\Repositories\Eloquent\ActivityLogRepository::class
         );
+        $this->app->bind(
+            \App\Repositories\Interfaces\SettingRepositoryInterface::class,
+            \App\Repositories\Eloquent\SettingRepository::class
+        );
     }
 
     /**

@@ -7,8 +7,6 @@ use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\Interfaces\StudentRepositoryInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-
 class UserController extends Controller
 {
     protected UserRepositoryInterface $userRepository;
@@ -53,7 +51,7 @@ class UserController extends Controller
         $userData = [
             'name' => $request->input('name'),
             'email' => $request->input('email'),
-            'password' => Hash::make($request->input('password')),
+            'password' => $request->input('password'),
             'role' => $request->input('role'),
             'photo' => $request->input('photo'),
         ];
@@ -122,7 +120,7 @@ class UserController extends Controller
 
         $userData = $request->only(['name', 'email', 'role', 'photo']);
         if ($request->filled('password')) {
-            $userData['password'] = Hash::make($request->input('password'));
+            $userData['password'] = $request->input('password');
         }
 
         $this->userRepository->update($id, $userData);
